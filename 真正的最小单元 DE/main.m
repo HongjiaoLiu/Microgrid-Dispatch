@@ -1,5 +1,5 @@
 close all;
-clear ; 
+clear ;
 clc;
 global P_load;
 global WT;
@@ -11,6 +11,7 @@ SearchAgents_no=50; % Number of search agents
 Max_iteration=1000; % Maximum number of iterations
 
 [Xbest_DBO,Best_score_DBO,Convergence_curve1]=DBO(SearchAgents_no,Max_iteration,lb,ub,dim,fobj);
+[bestFitPSO, bestXPSO, Convergence_curvePSO] = PSO(SearchAgents_no,Max_iteration,lb,ub,dim,fobj);
 [fMin_LTWDBO, bestX_LTWDBO, Convergence_curve2] = LTWDBO(SearchAgents_no, Max_iteration,lb,ub,dim,fobj);
 [Convergence_curve3]=TDBO(SearchAgents_no,Max_iteration,lb,ub,dim,fobj);
 [Convergence_curve4]=WOA(SearchAgents_no,Max_iteration,lb,ub,dim,fobj);
@@ -22,9 +23,9 @@ Max_iteration=1000; % Maximum number of iterations
 [bestFitNSGA2, bestxNSGA2, Convergence_curveNSGA2, PF] = NSGA2(SearchAgents_no, Max_iteration, lb, ub, dim, fobj);
 
 %% Select global best solution across all algorithms
-all_scores = [Best_score_DBO, fMin_LTWDBO, bestFitCSA, bestFitLS, bestFitCOA, bestFitNSGA2];
-all_solutions = {Xbest_DBO, bestX_LTWDBO, bestXCSA, bestXLS, bestXCOA, bestxNSGA2};
-all_names = {'DBO','LTWDBO','CSA','LSHADE-SPACMA','LRFDB-COA','NSGA2'};
+all_scores = [Best_score_DBO, bestFitPSO, fMin_LTWDBO, bestFitCSA, bestFitLS, bestFitCOA, bestFitNSGA2];
+all_solutions = {Xbest_DBO, bestXPSO, bestX_LTWDBO, bestXCSA, bestXLS, bestXCOA, bestxNSGA2};
+all_names = {'DBO','PSO','LTWDBO','CSA','LSHADE-SPACMA','LRFDB-COA','NSGA2'};
 [~, best_idx] = min(all_scores);
 pg = all_solutions{best_idx};
 Title = sprintf('Minimum Total Cost (%s, %.2f Yuan)', all_names{best_idx}, all_scores(best_idx));
@@ -40,47 +41,53 @@ figure(5)
 % semilogy(Convergence_curve4,'r-','linewidth',2);
 % hold on
 % semilogy(Convergence_curve5,'c-','LineWidth',2);
-% hold on 
+% hold on
 % semilogy(Convergence_curve6,'y-','LineWidth',2);
 % hold on
 % semilogy(Convergence_curve7,'c--','LineWidth',2);
-% hold on 
+% hold on
 % semilogy(Convergence_curve8,'m--','LineWidth',2);
-% hold on 
+% hold on
 % semilogy(Convergence_curve9,'g-.','LineWidth',2);
-% hold on 
+% hold on
 % semilogy(Convergence_curveNSGA2,'g-.','LineWidth',2);
-% hold on 
+% hold on
 figure(5)
 
 semilogy(Convergence_curve1,'-','Color',[1 0.4 0],'LineWidth',2); hold on   % orange
-hold on 
+hold on
+semilogy(Convergence_curvePSO,'-','Color',[0 0 0],'LineWidth',2); hold on   % black
+hold on
 semilogy(Convergence_curve2,'-','Color',[0 1 0],'LineWidth',2); hold on     % bright green
-hold on 
+hold on
 semilogy(Convergence_curve3,'-','Color',[1 0 1],'LineWidth',2); hold on     % magenta
-hold on 
+hold on
 semilogy(Convergence_curve4,'-','Color',[1 0 0],'LineWidth',2); hold on     % red
-hold on 
+hold on
 semilogy(Convergence_curve5,'-','Color',[0 1 1],'LineWidth',2); hold on     % cyan
-hold on 
+hold on
 %semilogy(Convergence_curve6,'-','Color',[1 1 0],'LineWidth',2); hold on     % yellow
-%hold on 
+%hold on
 semilogy(Convergence_curve7,'--','Color',[0.6 0.2 1],'LineWidth',2); hold on % purple
-hold on 
+hold on
 semilogy(Convergence_curve8,'--','Color',[0 0.8 1],'LineWidth',2); hold on   % sky blue
-hold on 
+hold on
 %semilogy(Convergence_curve9,'-.','Color',[0 1 0.6],'LineWidth',2); hold on   % green-cyan
-%hold on 
+%hold on
 semilogy(Convergence_curveNSGA2,'-.','Color',[1 0.6 0.2],'LineWidth',2); hold on % light orange
 hold on
-legend('DBO','LTWDBO','TDBO','WOA','CSA','LSHADE-SPACMA','LRFDB-COA','NSGA2');
+legend('DBO','PSO','LTWDBO','TDBO','WOA','CSA','LSHADE-SPACMA','LRFDB-COA','NSGA2');
 xlabel('Iteration')
 ylabel('Operating Cost + Environmental Cost')
+
+%% Print algorithm comparison
+comparison = table(all_names', all_scores', 'VariableNames', {'Algorithm','BestScore'});
+disp(comparison);
 
 %% Extract best solution (144D: PV1-24, WT25-48, BESS49-72, DE73-96, MT97-120, Grid121-144)
 for i=1:24
    pg_PV(i)=pg(i);
-end  
+end
 for i=25:48
     pg_WT(i-24)=pg(i);
 end
